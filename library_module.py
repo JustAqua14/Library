@@ -1,4 +1,3 @@
-import json
 import sqlite3
 
 class Library():
@@ -38,7 +37,7 @@ class Library():
         """Adds a new book entry"""
         details = {k.title(): v for k, v in (details or {}).items()}
         author = details.pop("Author", None)
-        extra = json.dumps(details) if details else None
+        extra = ", ".join(f"{k}={v}" for k, v in details.items()) if details else None
 
         try:
             with self.conn:
@@ -57,7 +56,9 @@ class Library():
         if column not in ("Title","Author","Details"):
             print("You can only edit Title, Author, or Details.")
             return
-
+        if column == "Title" and new_value == False:
+            print("You can't leave the title blank.")
+            return
         row = self.conn.execute(
             "SELECT 1 FROM books WHERE Catalog_id = ?", (catalog,)
             ).fetchone()
@@ -76,9 +77,12 @@ class Library():
         """Lists the current books in the library"""
         with self.conn:
             cursor = self.conn.execute(
-                    "SELECT * FROM books",
+                    "SELECT * FROM books ORDER BY Catalog_id",
                 )
             rows = cursor.fetchall()
+            
+            if not rows:
+                print("\nThe library is empty.")
             for row in rows:
                 print(f"Catalog id: {row[0]}\nTitle: {row[1]}\nAuthor: {row[2]}\nDetails: {row[3]}\nAvailability: {row[4]}")
                 print("")

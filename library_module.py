@@ -56,7 +56,7 @@ class Library():
         if column not in ("Title","Author","Details"):
             print("You can only edit Title, Author, or Details.")
             return
-        if column == "Title" and new_value == False:
+        if column == "Title" and not new_value.strip():
             print("You can't leave the title blank.")
             return
         row = self.conn.execute(
